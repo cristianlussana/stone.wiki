@@ -113,13 +113,25 @@ print({k: v for k, v in bad.items() if v})"
 
 ## 6. Audit Station Reports (`*_stations.csv`)
 
+Alongside each `.nc` file, `stone` writes a `*_stations.csv` report detailing every final location: its coordinates, NORA3 grid mapping, which source IDs were merged into it (`members`), and any warnings triggered during the build.
+
+Run these spot-checks after a build to verify that **duplicate merging** and **coastal sea → land mapping** behaved sensibly—specifically, that only genuine duplicate records of the same site were combined (not two distinct stations in the same town), and that no island station was snapped too far onto the mainland.
+
 ```bash
 cd /lustre/storeB/project/metkl/klinogrid/wg_daily_observations
 
-# Cross-provider merges (col 2 = primary ID, col 17 = members with value counts)
+# 1. Cross-provider merges (col 2 = primary ID, col 17 = members with value counts)
+#    Inspect FMI/SMHI/METSN sites that absorbed other IDs (excluding pure ECA&D TX/TN pairs).
+#    Sanity check: one ID usually supplies most values, with others filling gaps or continuing a renumbered site.
 cut -d, -f2,17 metno_ngcd_daily_1818_v1_stations.csv | grep " " | grep -v "^ECA" | head -20
 cut -d, -f2,17 metno_ngcd_daily_1818_v1_stations.csv | grep "^METSN" | grep " " | head -20
 
-# Known duplicate spot-check (e.g., Svenska Högarna, ECA&D TX/TN pair)
-grep -h "SMHI99280\|METSN249800\|METSN
+# 2. Known duplicate spot-check (e.g., Svenska Högarna, ECA&D TX/TN pair)
+#    Verify priority order (METSN > FMI > SMHI > ECA) and confirm merged IDs appear in col 17 (members)
+#    and any warnings (e.g., sea_cell_no_land_near) in col 18.
+grep -h "SMHI99280\|METSN249800\|METSN286300\|ECA100376" metno_ngcd_daily_*_stations.csv | cut -d, -f2,8,9,17,18
 
+# 3. Sea -> land moves: count, median, max distance (km)
+#    Verify that coastal snapping stays within the 3-cell (~9 km) limit so outer lighthouses keep their sea cell.
+awk -F, 'NR>1 && \$15==1 {print \$14}' metno_ngcd_daily_0606_v1_stations.csv | sort -n | awk '{a[NR]=\$1} END {print "n",NR,"median",a[int(NR/2)],"max",a[NR]}'
+```
