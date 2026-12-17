@@ -2,8 +2,6 @@
 
 ## 1. Session Setup & Git SSH Push
 
-`~/.ssh/id_ed25519` is registered on GitHub as `cristianlussana` (with a passphrase).
-
 ```bash
 # Load Python environment and unlock SSH key once per login session
 source ~/etc/profile_anemoi.sh
