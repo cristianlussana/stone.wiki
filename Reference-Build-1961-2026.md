@@ -23,10 +23,10 @@ Current reference files, built with SGE (`sge/build.sh`, one array task per file
 | **Mean ± SD** | `t2m`: 277.779 ± 8.964 K<br>`tp`: 2.186 ± 5.011 kg m⁻² | `mx2t`: 281.521 ± 9.521 K<br>`mn2t`: 274.163 ± 9.184 K |
 | **QC Rejected (`dqc ≠ 0`)** | `t2m`: 52,658 (0.2 %)<br>`tp`: 1,649,856 (3.4 %) | `mx2t`: 27,666 (0.1 %)<br>`mn2t`: 33,193 (0.2 %) |
 | **Provider Rejected (`prid`)** | 0 | 0 |
-| **Replaced by Higher Priority** | `t2m`: 1,483; `tp`: see log ¹ | `mx2t`: 0; `mn2t`: 0 |
-| **Dropped (Far Position > 5 km)** | `t2m`: 1,575; `tp`: see log ¹ | `mx2t`: 804; `mn2t`: 805 |
+| **Replaced by Higher Priority** | `t2m`: 1,483; `tp`: 628 | `mx2t`: 0; `mn2t`: 0 |
+| **Dropped (Far Position > 5 km)** | `t2m`: 1,575; `tp`: 1,529 | `mx2t`: 804; `mn2t`: 805 |
 
-¹ `tp` wrote the same 47,351,290 values as in the 16 Dec build (628 replaced, 1,529 dropped then); the 18 Dec counts are in `build_0606_20261218T0943.log` (`grep "tp:"`).
+`tp` is identical to the 16 Dec build (same values written, replaced and dropped); only its station count changed (4,734 → 4,730) because new `t2m` IDs joined some merge groups.
 
 **Reading the table**
 * **Locations < station IDs**: the same site often appears under several IDs (Frost `METSN` for Swedish/Finnish stations, `FMI`/`SMHI`, ECA&D; ECA&D also gives `TX` and `TN` of one station different IDs). IDs within 1 km and 50 m are merged, priority METSN > FMI > SMHI > ECA (see [[Definitions and Rules]]).
