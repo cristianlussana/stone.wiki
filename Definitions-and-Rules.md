@@ -4,17 +4,19 @@
 
 Time windows align with the NORA3 daily Zarr archive. Each day `D` is stamped at `D 00:00 UTC` with a 24-hour regular step.
 
-| File Tag | Time Window | Label | NetCDF Variables | Units | NGCD Source & `prid` Filter |
+| File Tag | Time Window | Label | NetCDF Variables | Units | NGCD Source |
 | --- | --- | --- | --- | --- | --- |
-| `0606` | D−1 06 UTC → D 06 UTC | D | `t2m`, `tp` | `K`, `kg m-2` | `TG` (`prid` 1, 2, 11, 21 only); `RR` (all `prid`s) |
+| `0606` | D−1 06 UTC → D 06 UTC | D | `t2m`, `tp` | `K`, `kg m-2` | `TG`, `RR` (all `prid`s) |
 | `1818` | D−1 18 UTC → D 18 UTC | D | `mx2t`, `mn2t` | `K` | `TX`, `TN` (all `prid`s) |
 | `0000` | Calendar day | D | — | — | *Deferred* |
 
 *Temperatures are converted from °C to K (+ 273.15); missing values are `NaN`.*
 
-## 2. Station Resolution & Geoinfo Rules (v0.2.0)
+*`t2m` in `0606` mixes two NGCD daily means: the exact 06→06 mean (`prid` 1, 2, 11, 21, ~30 % of the values) and, where a station has none, the calendar-day mean of D−1 (`prid` 4, 5, 12, 13, 22, 31–34, ~70 %), NGCD's own approximation of the 06→06 day (6 h shift). See [[Reference Build 1961–2026|Reference-Build-1961-2026]].*
 
-* **Quality Control:** Only observations with `dqc = 0` are accepted; `NA` values are skipped.
+## 2. Station Resolution & Geoinfo Rules (v0.2.1)
+
+* **Quality Control:** Only observations with `dqc = 0` are accepted; `NA` values are skipped. No provider (`prid`) filter: every NGCD provider is used.
 * **Main vs. Minority Position:** A station's fixed position is the `(lat, lon, elev)` reported on the most days.
   * Shift **1–5 km** from main position: warning logged (`position_shift`), values kept.
   * Shift **> 5 km** from main position: values from those days are dropped.

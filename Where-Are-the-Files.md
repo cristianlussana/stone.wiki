@@ -6,7 +6,7 @@ All builds run as user **`klinogrid`** on `ppi-r8login-b2` (SGE queue `research-
 |---|---|
 | **Repo & Code** | `~/projects/stone` |
 | **Main Config** | `~/projects/stone/config/ngcd_v2609_daily.toml` |
-| **SGE Build Script** | `~/projects/stone/build_full.sh` |
+| **SGE Build Script** | `~/projects/stone/sge/build.sh` (`qsub -t 1-2 sge/build.sh FIRST LAST`) |
 | **Python Environment** | `source ~/etc/profile_anemoi.sh` (`~/venvs/anemoi`, Python 3.13.18; run as `python3 -m stone`) |
 | **Raw Input (NGCD v2609)** | `/lustre/storeB/project/metkl/senorge2/case/case_real_v2/case_20260812/ngcd_v2609/%Y/%m/%d/ngcd_case_{RR,TG,TN,TX}_%Y%m%d.txt` |
 | **Geoinfo Reference** | `/lustre/storeB/project/nwp/weathergen/geoinfos/NORA3_forcings_with_topo_descriptors.nc` (889 × 1489 Lambert conformal, 63 fields) |

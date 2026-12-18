@@ -30,55 +30,33 @@ ls -d 2026/*/* | tail -1
 
 ## 3. Build Full Datasets on the SGE Queue (Recommended)
 
-A full 1961–2026 build takes ~18–35 minutes per file and uses ~1 GB RAM. Use an SGE array job to build `0606` and `1818` in parallel.
+A full 1961–2026 build takes ~25–35 minutes per file and up to ~1 GB RAM. `sge/build.sh` (in the repo since patch `0003`) runs one array task per file, so `0606` and `1818` build in parallel. It replaces existing output files (`--overwrite`); move a build away first if you want to keep it:
 
-1. Move any existing build out of the way (filenames are fixed in the config):
-   ```bash
-   cd /lustre/storeB/project/metkl/klinogrid/wg_daily_observations
-   mkdir -p old_YYYY_YYYY && mv metno_ngcd_daily_* old_YYYY_YYYY/
-   ```
+```bash
+cd /lustre/storeB/project/metkl/klinogrid/wg_daily_observations
+mkdir -p old_YYYY_YYYY && cp -p metno_ngcd_daily_* old_YYYY_YYYY/
+```
 
-2. Create/update `~/projects/stone/build_full.sh`:
-   ```bash
-   #!/bin/bash
-   #\$ -P NVE-Flom
-   #\$ -q research-r8.q
-   #\$ -pe shmem-1 1
-   #\$ -S /bin/bash
-   #\$ -l h_rss=4G,mem_free=4G,h_data=4G
-   #\$ -l h_rt=03:00:00
-   #\$ -t 1-2
-   #\$ -o /dev/null
-   #\$ -e /dev/null
+Submit (arguments: first and last label day from Recipe 2; optionally config and file names):
 
-   FIRST=1961-01-01      # set from Recipe 2
-   LAST=2026-07-31       # set from Recipe 2
-   OUT=/lustre/storeB/project/metkl/klinogrid/wg_daily_observations
-   NAMES=(0606 1818)
-   NAME=${NAMES[$((SGE_TASK_ID-1))]}
-   LOG=\$OUT/logs/build_${NAME}_$(date +%Y%m%dT%H%M).log
+```bash
+cd ~/projects/stone
+qsub -t 1-2 sge/build.sh 1961-01-01 2026-07-31      # 0606 and 1818
+qsub -t 1   sge/build.sh 1961-01-01 2026-07-31      # 0606 only
+qsub -t 2   sge/build.sh 1961-01-01 2026-07-31      # 1818 only
+qstat
+```
 
-   mkdir -p \$OUT/logs
-   source ~/etc/profile_anemoi.sh
-   export TMPDIR=/lustre/storeB/project/metkl/klinogrid/tmp
-   cd ~/projects/stone
-   python3 -m stone build --config config/ngcd_v2609_daily.toml \
-       --from $FIRST --to$LAST --only $NAME >$LOG 2>&1
-   echo "exit code $?" >> $LOG
-   ```
+Monitor:
 
-3. Submit and monitor:
-   ```bash
-   cd ~/projects/stone && qsub build_full.sh
-   qstat
+```bash
+cd /lustre/storeB/project/metkl/klinogrid/wg_daily_observations/logs
+ls -lt
+tail -f build_0606_*.log
+grep "exit code" build_*.log
+```
 
-   # Check logs
-   cd /lustre/storeB/project/metkl/klinogrid/wg_daily_observations/logs
-   ls -lt
-   tail -f build_0606_*.log
-   grep "exit code" build_*.log
-   ```
-   *(If no log file appears, change `-e /dev/null` to `-e $OUT/logs/sge_err_$JOB_ID.txt` to inspect SGE errors.)*
+*(If no log file appears, change `#$ -e /dev/null` in `sge/build.sh` to `#$ -e /lustre/storeB/project/metkl/klinogrid/wg_daily_observations/logs/sge_err_$JOB_ID.txt` to see SGE's error message.)*
 
 ## 4. Quick Short Build (Interactive / Testing)
 
